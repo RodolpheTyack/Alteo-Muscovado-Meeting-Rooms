@@ -19,9 +19,10 @@
                         Put that address in Fully Kiosk's Start URL. The
                         tablet also remembers its room, so the installed app
                         (which opens the plain address) keeps it too.
-  3. Change room ...... tap the room name at the top and pick a room.
+  3. Room list ........ not shown in normal use. It appears only if the
+                        address has no valid ?room= and none is saved, or
+                        when IT holds the logo for 5 seconds.
                         Optional PIN: CONFIG.adminPin ("" = no PIN).
-                        A tablet with no room set shows the list by itself.
   4. Logo ............. set CONFIG.logoUrl to an image path, or leave empty
                         for the built-in ALTEO wordmark.
   5. Colours .......... edit the CSS variables in :root (top of <style>).
@@ -301,20 +302,9 @@ body:not(.demo) footer { display: none; }
 }
 @media (max-width: 640px) { .viewer-clock { display: none; } }
 
-/* ---------------- Room selector at the top ---------------- */
-.room-switch {
-  display: inline-flex; align-items: center; gap: 10px;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22);
-  border-radius: 8px; color: #fff; font: inherit; cursor: pointer;
-  padding: 4px 12px 4px 14px; margin-left: -14px; min-height: 48px;
-}
-.room-switch:active { background: rgba(255,255,255,.18); }
-.room-switch { max-width: 100%; }
-.room-switch .room-name { display: block; flex: 0 1 auto; min-width: 0; }
 .brand { flex: 1 1 auto; }
 .brand-text { flex: 1 1 auto; min-width: 0; }
 .time-block { flex: none; }
-.room-switch svg { width: 26px; height: 26px; flex: none; color: var(--accent); }
 
 /* ---------------- Room features line ---------------- */
 .room-features {
@@ -378,10 +368,7 @@ body:not(.demo) footer { display: none; }
     <div class="divider"></div>
     <div class="brand-text">
       <div class="room-label">Meeting room</div>
-      <button class="room-switch" id="roomSwitch" type="button" aria-label="Change meeting room" title="Change meeting room">
-        <span class="room-name" id="roomName">&nbsp;</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
+      <div class="room-name" id="roomName">&nbsp;</div>
       <div class="room-features" id="roomFeatures"></div>
     </div>
   </div>
@@ -523,8 +510,8 @@ var ROOMS = {
 var CONFIG = {
   companyName:     "ALTEO",
 
-  // PIN asked before changing the room. "" = no PIN (anyone can change it
-  // from the room name at the top). Note: a PIN only stops casual changes.
+  // PIN for the hidden room list (hold the logo 5 seconds). "" = no PIN.
+  // Normally not needed: each tablet opens its own ?room= address.
   adminPin:        "",
 
   // Logo image: relative path, full URL or data: URI. Empty = built-in wordmark.
@@ -760,7 +747,6 @@ var CONFIG = {
     $("pickerBox").className = "admin show";
   }
   $("pickerCancel").addEventListener("click", function () { $("pickerBox").className = "admin"; });
-  $("roomSwitch").addEventListener("click", openPin);   // room name at the top opens the room list
 
   /* ---------- Start-up: pick the room ---------- */
   (function () {
