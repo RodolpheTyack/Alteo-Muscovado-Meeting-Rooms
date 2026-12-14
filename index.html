@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muscovado Meeting Room Reservations | Alteo</title>
+<meta name="description" content="Book a meeting room at the Muscovado building, Anahita Beau Champ.">
+<style>
+  :root {
+    --alteo-grey: #54575a;
+    --alteo-grey-light: #66696c;
+    --alteo-yellow: #eeb530;
+    --alteo-dark: #2b2c2e;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--white);
+    background: var(--alteo-grey);
+    min-height: 100vh;
+  }
+  header { max-width: 960px; margin: 0 auto; padding: 36px 24px 8px; text-align: center; }
+  header h1 { margin: 0; font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 700; }
+  header p { margin: 8px 0 0; opacity: 0.9; }
+  header .bar { width: 64px; height: 4px; background: var(--alteo-yellow); border-radius: 2px; margin: 16px auto 0; }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+  }
+  @media (max-width: 680px) { main { grid-template-columns: 1fr; } }
+  .room h2 { margin: 0 0 12px; font-size: 1.5rem; font-weight: 700; }
+  .card {
+    display: flex; flex-direction: column; height: calc(100% - 44px);
+    background: var(--white); color: var(--alteo-dark);
+    border-radius: 10px; overflow: hidden; text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.35); outline: none; }
+  .photo {
+    aspect-ratio: 16 / 9; background: var(--alteo-grey-light); color: var(--white);
+    display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.1rem;
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .info { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+  .facts { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; flex: 1; align-content: flex-start; }
+  .facts li { background: #f1f1f1; border-radius: 4px; padding: 4px 10px; font-size: 0.9rem; }
+  .facts li.seats { background: var(--alteo-yellow); font-weight: 600; }
+  .btn {
+    align-self: flex-start; background: var(--alteo-yellow); color: var(--alteo-dark);
+    padding: 10px 20px; border-radius: 6px; font-weight: 700;
+  }
+  .card:hover .btn { filter: brightness(0.95); }
+  footer { text-align: center; opacity: 0.85; font-size: 0.85rem; padding: 0 24px 32px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Muscovado Meeting Room Reservations</h1>
+    <p>Choose a room to see availability and book a slot.</p>
+    <div class="bar"></div>
+  </header>
+
+  <main>
+    <section class="room">
+      <h2>L'Unité (Board Room)</h2>
+      <a class="card" href="https://bookings.cloud.microsoft/book/LUnite%40alteoagri.onmicrosoft.com/" target="_blank" rel="noopener">
+        <div class="photo"><img src="images/Lunite.jpg" alt="L'Unité board room" onerror="this.replaceWith('L\'Unité')"></div>
+        <div class="info">
+          <ul class="facts">
+            <li class="seats">18 seats</li>
+            <li>Wi-Fi</li>
+            <li>80" TV</li>
+            <li>Video conferencing</li>
+            <li>Coffee facilities</li>
+          </ul>
+          <span class="btn">Book now &rarr;</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="room">
+      <h2>La Gaieté</h2>
+      <a class="card" href="https://bookings.cloud.microsoft/book/LaGaiet%40alteoagri.onmicrosoft.com/" target="_blank" rel="noopener">
+        <div class="photo"><img src="images/lagaiete.jpg" alt="La Gaieté meeting room" onerror="this.replaceWith('La Gaieté')"></div>
+        <div class="info">
+          <ul class="facts">
+            <li class="seats">12 seats</li>
+            <li>Wi-Fi</li>
+            <li>75" TV</li>
+            <li>Video conferencing</li>
+          </ul>
+          <span class="btn">Book now &rarr;</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="room">
+      <h2>Bon Espoir</h2>
+      <a class="card" href="https://bookings.cloud.microsoft/book/BonEspoir%40alteoagri.onmicrosoft.com/" target="_blank" rel="noopener">
+        <div class="photo"><img src="images/bonespoir.jpg" alt="Bon Espoir meeting room" onerror="this.replaceWith('Bon Espoir')"></div>
+        <div class="info">
+          <ul class="facts">
+            <li class="seats">8 seats</li>
+            <li>Wi-Fi</li>
+            <li>55" mobile TV</li>
+            <li>Video conferencing</li>
+          </ul>
+          <span class="btn">Book now &rarr;</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="room">
+      <h2>Providence</h2>
+      <a class="card" href="https://bookings.cloud.microsoft/book/Providence%40alteoagri.onmicrosoft.com/" target="_blank" rel="noopener">
+        <div class="photo"><img src="images/providence.jpg" alt="Providence meeting room" onerror="this.replaceWith('Providence')"></div>
+        <div class="info">
+          <ul class="facts">
+            <li class="seats">8 seats</li>
+            <li>Wi-Fi</li>
+            <li>65" mobile TV</li>
+            <li>Video conferencing</li>
+          </ul>
+          <span class="btn">Book now &rarr;</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer>Alteo · Muscovado building, Anahita Beau Champ</footer>
+</body>
+</html>
