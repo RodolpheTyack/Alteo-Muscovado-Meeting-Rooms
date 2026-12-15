@@ -146,6 +146,26 @@ header {
 .icon-btn svg { width: 24px; height: 24px; }
 
 /* ---------------- Main cards ---------------- */
+/* ---------------- Announcement banner (from banner.txt) ---------------- */
+.banner {
+  display: none;
+  align-items: center; gap: 16px;
+  margin: clamp(14px, 2.5vh, 28px) clamp(20px, 4vw, 56px) 0;
+  padding: clamp(14px, 2vh, 20px) clamp(18px, 2.4vw, 28px);
+  background: #fff8e6;
+  border: 1px solid #f3dca0;
+  border-left: 8px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+.banner.show { display: flex; }
+.banner svg { width: 34px; height: 34px; flex: none; color: #b7860b; }
+.banner p {
+  margin: 0; font-size: clamp(18px, 2.6vh, 26px); font-weight: 600; line-height: 1.35;
+  white-space: pre-line;               /* keeps line breaks from the file */
+  overflow-wrap: anywhere;
+}
+
 main {
   flex: 1;
   display: grid;
@@ -193,6 +213,7 @@ main {
   color: var(--brand);
   display: flex; align-items: center; justify-content: center;
 }
+.card-icon { flex: none; aspect-ratio: 1 / 1; }   /* stays a circle when space is tight */
 .card-icon svg { width: 50%; height: 50%; }
 .card-title { font-size: clamp(26px, 5vh, 52px); font-weight: 700; color: #fff; line-height: 1.1; }
 .card-sub   { font-size: clamp(16px, 2.4vh, 24px); color: #e3e4e5; }
@@ -409,6 +430,12 @@ body:not(.demo) footer { display: none; }
   </div>
 </header>
 
+<!-- Announcement banner: text comes from banner.txt, hidden when that file is empty -->
+<div class="banner" id="banner" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg>
+  <p id="bannerText"></p>
+</div>
+
 <main>
   <!-- Card 1: View Bookings -->
   <button class="card" id="viewCard" type="button">
@@ -559,6 +586,12 @@ var CONFIG = {
   // 0 = never return automatically.
   viewerTimeoutSeconds: 45,
   viewerWarningSeconds: 10,
+
+  // Announcement banner: the text is read from this file next to index.html.
+  // Empty file (or only lines starting with #) = no banner.
+  // Tablets check the file again every bannerRefreshMinutes.
+  bannerFile:           "banner.txt",
+  bannerRefreshMinutes: 5,
 
   viewBookingsOpenMode: "inApp",
   makeBookingOpenMode:  "inApp",
@@ -759,6 +792,24 @@ var CONFIG = {
   });
   window.addEventListener("popstate", function () { closeViewer(true); });
 
+
+  /* ---------- Announcement banner (banner.txt) ---------- */
+  function loadBanner() {
+    if (!CONFIG.bannerFile || location.protocol === "file:") return;   // local file: no banner
+    var url = CONFIG.bannerFile + "?t=" + Date.now();                  // always fetch the latest
+    fetch(url, { cache: "no-store" }).then(function (r) {
+      return r.ok ? r.text() : "";
+    }).then(function (txt) {
+      // Drop comment lines (starting with #) and trim blank space
+      var text = String(txt || "").split(/\r?\n/).filter(function (line) {
+        return line.trim().charAt(0) !== "#";
+      }).join("\n").trim();
+      $("bannerText").textContent = text;                 // shown as plain text, never as code
+      $("banner").className = text ? "banner show" : "banner";
+    }).catch(function () { /* offline: keep whatever is showing */ });
+  }
+  loadBanner();
+  setInterval(loadBanner, Math.max(1, Number(CONFIG.bannerRefreshMinutes) || 5) * 60000);
 
   /* ---------- Installable app: register the service worker (https only) ---------- */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

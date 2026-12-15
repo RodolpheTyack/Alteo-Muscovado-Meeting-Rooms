@@ -4,7 +4,7 @@
   Booking and calendar pages are never cached (they belong to Microsoft).
   After changing index.html, bump CACHE_VERSION so tablets pick up the new copy.
 */
-var CACHE_VERSION = "meeting-room-v10";
+var CACHE_VERSION = "meeting-room-v11";
 var FILES = ["./", "./index.html", "./manifest.webmanifest",
              "./icon-192.png", "./icon-512.png"];
 
@@ -24,6 +24,8 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  // The banner text is always read live and never stored
+  if (/banner\.txt$/.test(url.pathname)) return;
   e.respondWith(
     fetch(e.request).then(function (res) {
       var copy = res.clone();

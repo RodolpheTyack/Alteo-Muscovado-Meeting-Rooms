@@ -1,0 +1,4 @@
+# Banner shown on all meeting room tablets.
+# Lines starting with # are notes and are never shown.
+# Write the message below. Leave it empty to hide the banner.
+
