@@ -171,10 +171,16 @@ main {
   font: inherit;
   color: #fff;
   min-height: 0;
-  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  touch-action: manipulation;          /* no double-tap zoom delay on tablets */
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .12s ease, background .12s ease;
 }
+/* Everything inside a card passes the tap to the card itself,
+   so the whole square (icon, text, yellow button) opens the page. */
+.card * { pointer-events: none; }
+/* Press feedback: colour change only. The card must not move or shrink
+   under the finger, or some tablets cancel the tap. */
 .card:active, .card.pressed {
-  transform: scale(.97);
   background: var(--brand-deep);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
 }
@@ -760,14 +766,40 @@ var CONFIG = {
   })();
 
   /* ---------- Card buttons ---------- */
+  // Each card reacts to a tap anywhere on it. Touch screens are handled
+  // directly on touchend (more reliable in kiosk browsers); mouse and
+  // keyboard use the normal click. A short lock stops a double open.
   function bindCard(id, getUrl, label, getMode) {
-    var el = $(id);
-    el.addEventListener("click", function () {
+    var el = $(id), busy = false, startX = 0, startY = 0, lastTouch = 0;
+
+    function activate() {
+      if (busy) return;
+      busy = true;
       el.className += " pressed";
       setTimeout(function () {
         el.className = el.className.replace(" pressed", "");
+        busy = false;
         openUrl(getUrl(), label, getMode());
-      }, 140);                                  // short delay so the press is visible
+      }, 120);                                  // short delay so the press is visible
+    }
+
+    el.addEventListener("touchstart", function (e) {
+      var t = e.changedTouches[0];
+      startX = t.clientX; startY = t.clientY;
+    }, { passive: true });
+
+    el.addEventListener("touchend", function (e) {
+      var t = e.changedTouches[0];
+      // Ignore swipes; accept taps that move less than 20 px
+      if (Math.abs(t.clientX - startX) > 20 || Math.abs(t.clientY - startY) > 20) return;
+      lastTouch = Date.now();
+      e.preventDefault();                       // stop the extra "click" that follows
+      activate();
+    });
+
+    el.addEventListener("click", function () {
+      if (Date.now() - lastTouch < 800) return; // already handled by touch
+      activate();
     });
   }
   bindCard("viewCard", function () { return room ? room.viewBookingsUrl : ""; }, "View Bookings",
