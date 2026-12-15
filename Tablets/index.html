@@ -477,7 +477,7 @@ body:not(.demo) footer { display: none; }
     <iframe id="viewerFrame" title="Booking page" allow="fullscreen"></iframe>
     <!-- Shown during the last seconds before returning to the home screen -->
     <div class="return-bar" id="returnBar" role="alert" aria-live="assertive">
-      <span>Returning to the home screen in <b id="returnCount">10</b> s</span>
+      <span>Still booking? Returning to the home screen in <b id="returnCount">30</b> s</span>
       <button class="keep-btn" id="keepBtn" type="button">Keep open</button>
     </div>
   </div>
@@ -572,19 +572,17 @@ var CONFIG = {
   //   "sameWindow" = replaces this page; the tablet's Back button returns here
   // "inApp" works for Bookings when the portal is hosted on https (e.g. GitHub Pages)
   // and the link has no "?ismsaljsauthenabled" ending.
-  // Returning to the home screen when nobody is using the tablet:
-  // RECOMMENDED on Fully Kiosk tablets: leave this at 0 and use Fully Kiosk's
-  // "Auto Reload on Idle" (e.g. 45 s) with "Skip Auto Reload if Showing the
-  // Start URL" on. Fully Kiosk sees every touch, including inside the booking
-  // form, so the tablet only goes home after 45 s with no touch at all.
-  // (While a page is open the address ends in #open, so Fully Kiosk knows it
-  // is not on the home screen.)
-  // Without Fully Kiosk (e.g. app installed from Chrome): set a number of
-  // seconds here. The page cannot see taps inside Microsoft's pages, so the
-  // timer runs from when the page opens, with a "Keep open" bar at the end.
-  // 0 = this timer is off.
-  viewerTimeoutSeconds: 0,
-  viewerWarningSeconds: 10,
+  // Return to the home screen this many seconds after a page is opened
+  // (180 = 3 minutes). viewerWarningSeconds before that, a message asks
+  // "Still booking?" with a Keep open button that restarts the full time.
+  // The page cannot see taps inside Microsoft's pages, so the time counts
+  // from when the page opens. 0 = this timer is off.
+  // Fully Kiosk's "Auto Reload on Idle" also returns home after no touch at
+  // all; keep it LONGER than this timer (e.g. 240 s) or switch it off, so it
+  // does not cut people off first. (While a page is open the address ends in
+  // #open, so Fully Kiosk knows it is not on the home screen.)
+  viewerTimeoutSeconds: 180,
+  viewerWarningSeconds: 30,
 
   // Announcement banner: the text is read from this file next to index.html.
   // Empty file (or only lines starting with #) = no banner.
