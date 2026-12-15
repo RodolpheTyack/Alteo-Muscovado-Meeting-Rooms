@@ -2,4 +2,5 @@
 # Lines starting with # are notes and are never shown.
 # Write the message below. Leave it empty to hide the banner.
 Please note: the office at Vivéa will be closed on Thursday 24 and Thursday 31 December.
+Office will be opened on the 5th January
 Happy holidays!
