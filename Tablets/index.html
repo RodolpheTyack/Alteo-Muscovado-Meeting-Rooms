@@ -430,12 +430,12 @@ body:not(.demo) footer { display: none; }
 </div>
 
 <main>
-  <!-- Card 1: View Bookings -->
+  <!-- Card 1: View Bookings & Availability -->
   <button class="card" id="viewCard" type="button">
     <span class="card-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg>
     </span>
-    <span class="card-title">View Bookings</span>
+    <span class="card-title">View Bookings &amp; Availability</span>
     <span class="card-sub">Check the meeting room schedule</span>
     <span class="card-cta">Open schedule
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -928,7 +928,7 @@ var CONFIG = {
       activate();
     });
   }
-  bindCard("viewCard", function () { return room ? room.viewBookingsUrl : ""; }, "View Bookings",
+  bindCard("viewCard", function () { return room ? room.viewBookingsUrl : ""; }, "View Bookings & Availability",
            function () { return CONFIG.viewBookingsOpenMode; });
   bindCard("bookCard", function () { return room ? room.makeBookingUrl : ""; }, "Make a Booking",
            function () { return CONFIG.makeBookingOpenMode; });
