@@ -313,13 +313,6 @@ body:not(.demo) footer { display: none; }
 .viewer-title b { display: block; font-size: clamp(18px, 2.6vh, 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .viewer-title span { font-size: clamp(12px, 1.5vh, 15px); color: rgba(255,255,255,.75); }
 .viewer-clock { font-size: clamp(22px, 3.6vh, 36px); font-weight: 300; font-variant-numeric: tabular-nums; }
-.full-link {
-  background: transparent; color: #fff;
-  border: 1px solid rgba(255,255,255,.35); border-radius: 6px;
-  min-height: 48px; padding: 0 16px;
-  font: 600 14px var(--font); cursor: pointer; flex: none;
-}
-.full-link:active { background: rgba(255,255,255,.15); }
 .viewer-body { flex: 1; position: relative; min-height: 0; }
 .viewer-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
 .viewer-loading {
@@ -477,7 +470,6 @@ body:not(.demo) footer { display: none; }
       <b id="viewerTitle"></b>
       <span id="viewerRoom"></span>
     </div>
-    <button class="full-link" id="fullBtn" type="button" title="Use if the page stays blank">Open full page</button>
     <div class="viewer-clock" id="viewerClock"></div>
   </div>
   <div class="viewer-body">
@@ -796,9 +788,6 @@ var CONFIG = {
   }
 
   $("backBtn").addEventListener("click", function () { closeViewer(false); });
-  $("fullBtn").addEventListener("click", function () {
-    if (viewerUrl) window.location.href = viewerUrl;
-  });
   window.addEventListener("popstate", function () { closeViewer(true); });
 
   // A tap inside the opened page moves focus into it: count that as activity
