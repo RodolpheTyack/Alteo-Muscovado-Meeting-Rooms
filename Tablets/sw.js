@@ -4,7 +4,7 @@
   Booking and calendar pages are never cached (they belong to Microsoft).
   After changing index.html, bump CACHE_VERSION so tablets pick up the new copy.
 */
-var CACHE_VERSION = "meeting-room-v9";
+var CACHE_VERSION = "meeting-room-v10";
 var FILES = ["./", "./index.html", "./manifest.webmanifest",
              "./icon-192.png", "./icon-512.png"];
 

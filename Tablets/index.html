@@ -308,6 +308,26 @@ body:not(.demo) footer { display: none; }
 }
 @media (max-width: 640px) { .viewer-clock { display: none; } }
 
+/* Countdown bar before the viewer closes by itself */
+.return-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: none; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap;
+  padding: 16px 24px;
+  background: var(--brand-dark); color: #fff;
+  border-top: 5px solid var(--accent);
+  font-size: clamp(17px, 2.4vh, 22px);
+  box-shadow: 0 -6px 20px rgba(0,0,0,.2);
+}
+.return-bar.show { display: flex; }
+.return-bar b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.keep-btn {
+  min-height: 56px; padding: 0 30px; border: 0; border-radius: 6px;
+  background: var(--brand); color: var(--on-brand);
+  font: 700 clamp(17px, 2.2vh, 20px) var(--font); cursor: pointer;
+  touch-action: manipulation;
+}
+.keep-btn:active { filter: brightness(.9); }
+
 .brand { flex: 1 1 auto; }
 .brand-text { flex: 1 1 auto; min-width: 0; }
 .time-block { flex: none; }
@@ -436,6 +456,11 @@ body:not(.demo) footer { display: none; }
   <div class="viewer-body">
     <div class="viewer-loading">Loading&hellip;</div>
     <iframe id="viewerFrame" title="Booking page" allow="fullscreen"></iframe>
+    <!-- Shown during the last seconds before returning to the home screen -->
+    <div class="return-bar" id="returnBar" role="alert" aria-live="assertive">
+      <span>Returning to the home screen in <b id="returnCount">10</b> s</span>
+      <button class="keep-btn" id="keepBtn" type="button">Keep open</button>
+    </div>
   </div>
 </div>
 
@@ -528,6 +553,13 @@ var CONFIG = {
   //   "sameWindow" = replaces this page; the tablet's Back button returns here
   // "inApp" works for Bookings when the portal is hosted on https (e.g. GitHub Pages)
   // and the link has no "?ismsaljsauthenabled" ending.
+  // Return to the home screen automatically this many seconds after a page
+  // is opened. The last few seconds show a "Keep open" bar that adds more
+  // time (taps inside Microsoft's pages cannot be detected by this page).
+  // 0 = never return automatically.
+  viewerTimeoutSeconds: 45,
+  viewerWarningSeconds: 10,
+
   viewBookingsOpenMode: "inApp",
   makeBookingOpenMode:  "inApp",
 
@@ -675,13 +707,49 @@ var CONFIG = {
     $("viewer").setAttribute("aria-hidden", "false");
     // Add a history step so the tablet's own Back button also closes the viewer
     try { history.pushState({ viewer: true }, ""); } catch (e) {}
+    startReturnTimer();
   }
+
+  /* ---------- Auto-return to the home screen ---------- */
+  var returnTick = null, returnAt = 0;
+
+  function startReturnTimer() {
+    stopReturnTimer();
+    var secs = Number(CONFIG.viewerTimeoutSeconds) || 0;
+    if (secs <= 0) return;
+    returnAt = Date.now() + secs * 1000;
+    returnTick = setInterval(function () {
+      var left = Math.ceil((returnAt - Date.now()) / 1000);
+      var warn = Number(CONFIG.viewerWarningSeconds) || 0;
+      if (left <= 0) { closeViewer(false); return; }
+      if (left <= warn) {
+        $("returnCount").textContent = left;
+        $("returnBar").className = "return-bar show";
+      } else {
+        $("returnBar").className = "return-bar";
+      }
+    }, 250);
+  }
+
+  function stopReturnTimer() {
+    clearInterval(returnTick);
+    returnTick = null;
+    $("returnBar").className = "return-bar";
+  }
+
+  // "Keep open" gives a fresh full period
+  $("keepBtn").addEventListener("click", function (e) { e.stopPropagation(); startReturnTimer(); });
+  // Any tap on the portal's own bar also counts as activity
+  $("viewer").querySelector(".viewer-bar").addEventListener("pointerdown", function () {
+    if (returnTick) startReturnTimer();
+  });
 
   function closeViewer(fromHistory) {
     if ($("viewer").className.indexOf("show") === -1) return;
     $("viewer").className = "viewer";
     $("viewer").setAttribute("aria-hidden", "true");
     $("viewerFrame").src = "about:blank";     // stop the page and clear it
+    stopReturnTimer();
     if (!fromHistory) { try { history.back(); } catch (e) {} }
   }
 
