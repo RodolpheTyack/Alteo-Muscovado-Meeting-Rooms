@@ -580,11 +580,18 @@ var CONFIG = {
   //   "sameWindow" = replaces this page; the tablet's Back button returns here
   // "inApp" works for Bookings when the portal is hosted on https (e.g. GitHub Pages)
   // and the link has no "?ismsaljsauthenabled" ending.
-  // Return to the home screen automatically this many seconds after a page
-  // is opened. The last few seconds show a "Keep open" bar that adds more
-  // time (taps inside Microsoft's pages cannot be detected by this page).
-  // 0 = never return automatically.
-  viewerTimeoutSeconds: 45,
+  // Returning to the home screen when nobody is using the tablet:
+  // RECOMMENDED on Fully Kiosk tablets: leave this at 0 and use Fully Kiosk's
+  // "Auto Reload on Idle" (e.g. 45 s) with "Skip Auto Reload if Showing the
+  // Start URL" on. Fully Kiosk sees every touch, including inside the booking
+  // form, so the tablet only goes home after 45 s with no touch at all.
+  // (While a page is open the address ends in #open, so Fully Kiosk knows it
+  // is not on the home screen.)
+  // Without Fully Kiosk (e.g. app installed from Chrome): set a number of
+  // seconds here. The page cannot see taps inside Microsoft's pages, so the
+  // timer runs from when the page opens, with a "Keep open" bar at the end.
+  // 0 = this timer is off.
+  viewerTimeoutSeconds: 0,
   viewerWarningSeconds: 10,
 
   // Announcement banner: the text is read from this file next to index.html.
@@ -739,7 +746,9 @@ var CONFIG = {
     $("viewer").className = "viewer show";
     $("viewer").setAttribute("aria-hidden", "false");
     // Add a history step so the tablet's own Back button also closes the viewer
-    try { history.pushState({ viewer: true }, ""); } catch (e) {}
+    // The address gets "#open" so Fully Kiosk sees the tablet is away from its
+    // Start URL and its idle reload brings it home after no touch at all.
+    try { history.pushState({ viewer: true }, "", location.pathname + location.search + "#open"); } catch (e) {}
     startReturnTimer();
   }
 
@@ -791,6 +800,17 @@ var CONFIG = {
     if (viewerUrl) window.location.href = viewerUrl;
   });
   window.addEventListener("popstate", function () { closeViewer(true); });
+
+  // A tap inside the opened page moves focus into it: count that as activity
+  // for the optional timer above (only the first tap can be seen this way).
+  window.addEventListener("blur", function () {
+    if (returnTick && document.activeElement === $("viewerFrame")) startReturnTimer();
+  });
+
+  // Opened or reloaded with "#open" left in the address: start on the home screen.
+  if (location.hash === "#open") {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
 
 
   /* ---------- Announcement banner (banner.txt) ---------- */
