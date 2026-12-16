@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Board Room UF – availability</title>
+<style>
+:root{--brand:#f4b63f;--brand-dark:#54575a;--brand-deep:#45484b;--brand-light:#66696c;--accent:#f4b63f;--on-brand:#2b2c2e;--bg:#ffffff;--card:#54575a;--ink:#2b2c2e;--muted:#6b6e71;--line:#d9dadb;--danger:#c62828;--radius:10px;--shadow:0 4px 14px rgba(0,0,0,.12);--font:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:18px/1.3 var(--font);background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
+button{font:inherit;font-weight:600;color:#fff;background:var(--brand-dark);border:0;border-radius:var(--radius);min-height:56px;padding:0 24px;cursor:pointer;box-shadow:var(--shadow)}
+button:active{background:var(--brand-deep)}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--brand);color:var(--on-brand)}button.primary:active{background:#e0a32c}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:16px;padding:16px}
+@media(max-aspect-ratio:1/1){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,5fr) minmax(0,4fr)}}
+#sign{border-radius:var(--radius);padding:28px 32px;display:flex;flex-direction:column;background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow);transition:background .4s;min-height:0}
+#sign.soon{background:var(--brand-dark);color:#fff;border-left:14px solid var(--brand)}
+#sign.soon #state{color:var(--brand)}
+#sign.busy{background:var(--danger);color:#fff}
+#sign.closed{background:var(--muted);color:#fff}
+#room{font-size:clamp(30px,5vw,64px);font-weight:800;line-height:1.05;display:flex;justify-content:space-between;gap:12px}
+#clock{font-variant-numeric:tabular-nums;font-weight:600}
+#state{font-size:clamp(48px,9vw,130px);font-weight:800;line-height:1;margin:auto 0 8px;letter-spacing:-.02em}
+#sub{font-size:clamp(22px,3.4vw,44px);font-weight:500}
+#next{margin-top:18px;font-size:clamp(16px,2.2vw,28px);opacity:.95}
+#slots{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+#slots span{background:#2b2c2e26;border-radius:999px;padding:6px 16px;font-size:clamp(14px,1.8vw,22px);font-weight:600}
+#sign.busy #slots span,#sign.closed #slots span,#sign.soon #slots span{background:#ffffff2e}
+#side{background:var(--card);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;min-height:0}
+#side h2{margin:0 0 12px;font-size:clamp(18px,2.2vw,28px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#dlabel{font-weight:400;color:var(--line);font-size:.75em}
+#tl{position:relative;flex:1;min-height:0;margin-left:56px;border-left:2px solid var(--brand-light)}
+.hr{position:absolute;left:0;right:0;border-top:1px solid var(--brand-light)}
+.hr b{position:absolute;left:-60px;top:-10px;width:52px;text-align:right;font-weight:500;font-size:15px;color:var(--line)}
+.fr{position:absolute;left:0;right:0;background:#ffffff1c}
+.ev{position:absolute;left:8px;right:8px;background:var(--brand);color:var(--on-brand);border-radius:6px;padding:0 12px;font-weight:700;overflow:hidden;font-size:clamp(14px,1.8vw,22px);display:flex;flex-direction:row;align-items:center;gap:10px;white-space:nowrap;min-height:24px}
+.ev small{font-weight:400;font-size:.8em}
+.past{position:absolute;left:0;right:0;top:0;background:#45484bb3;pointer-events:none}
+.nowl{position:absolute;left:-8px;right:0;height:3px;background:#ff5a52;z-index:5}
+.nowl::before{content:"";position:absolute;left:0;top:-6px;width:15px;height:15px;border-radius:50%;background:#ff5a52}
+#bar{position:fixed;right:28px;bottom:28px;display:flex;gap:10px}
+#week{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding:16px;gap:12px;z-index:10}
+#week.on{display:flex}
+#wh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#wh h2{flex:1;margin:0;font-size:24px;color:var(--ink)}
+#wgrid{flex:1;min-height:0;display:grid;gap:6px;background:var(--card);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px}
+.wc{display:flex;flex-direction:column;min-width:0;min-height:0}
+.wc h3{margin:0 0 6px;text-align:center;font-size:18px}.wc h3 small{display:block;font-weight:400;color:var(--line);font-size:14px}
+.wc.today h3,.wc.today h3 small{color:var(--brand)}
+.wcol{position:relative;flex:1;min-height:0;border-radius:6px;overflow:hidden;background:#ffffff1c}
+.wcol .ev{left:3px;right:3px;font-size:13px;padding:2px 6px;border-radius:4px}
+.wcol .hr b{display:none}
+.off{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,#0000 0 6px,#ffffff14 6px 7px);background-color:#45484b99}
+#banner{position:fixed;left:50%;transform:translateX(-50%);top:4px;max-width:80vw;background:var(--danger);color:#fff;padding:8px 14px;border-radius:var(--radius);font-size:14px;display:none;z-index:20}
+#fb{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column}
+#fb.on{display:flex}
+#fbbar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--brand-dark);color:#fff;border-bottom:4px solid var(--brand)}
+#fbbar h1{margin:0;font-size:clamp(24px,3.5vw,40px);flex:1}#fbbar span{font-size:14px;color:var(--line)}
+#fbf{flex:1;border:0;width:100%;background:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="sign">
+    <div id="room"><span id="rname"></span><span id="clock"></span></div>
+    <div id="state"></div>
+    <div id="sub"></div>
+    <div id="next"></div>
+    <div id="slots"></div>
+  </section>
+  <section id="side">
+    <h2><span>Today</span><span id="dlabel" style="font-weight:400;color:var(--mute);font-size:.75em"></span></h2>
+    <div id="tl"></div>
+  </section>
+</div>
+<div id="bar"><button id="bWeek" class="primary">Week view</button></div>
+<div id="banner"></div>
+<div id="fb"><div id="fbbar"><h1 id="fbname"></h1><span>Live room status unavailable – showing the Outlook calendar</span><button id="fbRetry" class="primary">Retry</button></div><iframe id="fbf" title="Room calendar"></iframe></div>
+
+<div id="week">
+  <div id="wh"><h2 id="wtitle"></h2><button id="wPrev">‹</button><button id="wToday">This week</button><button id="wNext">›</button><button id="wClose" class="primary">Back to today</button></div>
+  <div id="wgrid"></div>
+</div>
+
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const PUB="https://outlook.cloud.microsoft/calendar/published/42699e4b9dc44de09370cc8cbdc77b70@alteo.mu/fd02f398f1cd44dc95eb24418aeba4f57617433153932890761/calendar.html";
+const cfg={title:"Board Room UF",url:"calendar-board-room-uf.ics",start:"08:00",end:"18:00",refresh:5,names:true,weekends:false};
+let ok=false,events=[],weekAnchor=new Date(),idleT;
+document.title=cfg.title+" – availability";
+try{localStorage.removeItem("avail-cfg2")}catch(e){}
+const TZ_MAP={"Mauritius Standard Time":"Indian/Mauritius","UTC":"UTC","GMT Standard Time":"Europe/London","Romance Standard Time":"Europe/Paris","South Africa Standard Time":"Africa/Johannesburg","W. Europe Standard Time":"Europe/Berlin"};
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const pad=n=>String(n).padStart(2,"0");
+const fmtT=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const startOfDay=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mins=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
+const atMin=(d,m)=>{const x=startOfDay(d);x.setMinutes(m);return x};
+
+/* ---------- ICS parsing ---------- */
+function zonedToDate(y,mo,d,h,mi,s,tz){
+  tz=TZ_MAP[tz]||tz||"Indian/Mauritius";
+  try{new Intl.DateTimeFormat("en-GB",{timeZone:tz})}catch(e){tz="Indian/Mauritius"}
+  let guess=Date.UTC(y,mo-1,d,h,mi,s);
+  try{
+    const f=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    for(let i=0;i<2;i++){
+      const p=Object.fromEntries(f.formatToParts(new Date(guess)).map(x=>[x.type,x.value]));
+      const seen=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
+      guess+=Date.UTC(y,mo-1,d,h,mi,s)-seen;
+    }
+  }catch(e){}
+  return new Date(guess);
+}
+function parseDT(val,params){
+  const m=val.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);
+  if(!m)return null;
+  const[,y,mo,d,h="0",mi="0",s="0",z]=m;
+  if(!m[4])return{date:new Date(+y,+mo-1,+d),allDay:true};
+  if(z)return{date:new Date(Date.UTC(+y,+mo-1,+d,+h,+mi,+s))};
+  return{date:zonedToDate(+y,+mo,+d,+h,+mi,+s,params.TZID)};
+}
+function unfold(t){return t.replace(/\r?\n[ \t]/g,"").split(/\r?\n/)}
+function parseICS(text){
+  const out=[];let cur=null;
+  for(const line of unfold(text)){
+    if(line==="BEGIN:VEVENT"){cur={};continue}
+    if(line==="END:VEVENT"){if(cur&&cur.start)out.push(cur);cur=null;continue}
+    if(!cur)continue;
+    const i=line.indexOf(":");if(i<0)continue;
+    const[name,...ps]=line.slice(0,i).split(";");
+    const params=Object.fromEntries(ps.map(p=>p.split("=")));
+    const val=line.slice(i+1);
+    switch(name){
+      case"DTSTART":{const r=parseDT(val,params);if(r){cur.start=r.date;cur.allDay=r.allDay}break}
+      case"DTEND":{const r=parseDT(val,params);if(r)cur.end=r.date;break}
+      case"ORGANIZER":{const m=params.CN;if(m)cur.org=m.replace(/^"|"$/g,"");break}
+      case"UID":cur.uid=val;break;
+      case"RECURRENCE-ID":{const r=parseDT(val,params);if(r)cur.rid=r.date.getTime();break}
+      case"SUMMARY":cur.title=val.replace(/\\,/g,",").replace(/\\n/g," ").replace(/\\;/g,";");break;
+      case"LOCATION":cur.loc=val.replace(/\\,/g,",");break;
+      case"RRULE":cur.rrule=Object.fromEntries(val.split(";").map(p=>p.split("=")));break;
+      case"EXDATE":(cur.ex=cur.ex||[]).push(...val.split(",").map(v=>{const r=parseDT(v,params);return r&&r.date.getTime()}));break;
+      case"TRANSP":cur.free=val==="TRANSPARENT";break;
+      case"STATUS":cur.cancelled=val==="CANCELLED";break;
+    }
+  }
+  return out;
+}
+function expand(evs,from,to){
+  const out=[],WD=["SU","MO","TU","WE","TH","FR","SA"];
+  const overridden=new Set(evs.filter(e=>e.rid!=null).map(e=>e.uid+"|"+e.rid));
+  const nthWeekday=(y,m,wd,nth,h,mi)=>{ // nth>0 from start, nth<0 from end
+    if(nth>0){const f=new Date(y,m,1);const day=1+((wd-f.getDay()+7)%7)+(nth-1)*7;const d=new Date(y,m,day,h,mi);return d.getMonth()===m?d:null}
+    const l=new Date(y,m+1,0);const day=l.getDate()-((l.getDay()-wd+7)%7)+(nth+1)*7;const d=new Date(y,m,day,h,mi);return d.getMonth()===m?d:null};
+  for(const e of evs){
+    if(e.cancelled||e.free)continue;
+    if(!e.end)e.end=new Date(e.start.getTime()+(e.allDay?864e5:36e5));
+    const dur=e.end-e.start;
+    if(!e.rrule){if(e.end>from&&e.start<to)out.push(e);continue}
+    const r=e.rrule,step=Math.max(1,(r.INTERVAL||1)|0),until=r.UNTIL?parseDT(r.UNTIL,{}).date:null;
+    const max=r.COUNT?+r.COUNT:Infinity,H=e.start.getHours(),MI=e.start.getMinutes();
+    const by=r.BYDAY?r.BYDAY.split(",").map(x=>({wd:WD.indexOf(x.slice(-2)),nth:parseInt(x.slice(0,-2))||0})):null;
+    let n=0,guard=0,d=new Date(e.start);
+    // fast-forward whole periods for open-ended daily/weekly rules
+    if(!r.COUNT&&(r.FREQ==="DAILY"||r.FREQ==="WEEKLY")){
+      const per=(r.FREQ==="DAILY"?1:7)*step*864e5,k=Math.floor((from-d)/per)-1;
+      if(k>0)d=addDays(d,k*step*(r.FREQ==="DAILY"?1:7));
+    }
+    while(d<to&&n<max&&guard++<20000){
+      let cands;
+      if(r.FREQ==="WEEKLY"&&by){
+        const ws=addDays(startOfDay(d),-d.getDay());
+        cands=by.map(b=>{const x=addDays(ws,b.wd);x.setHours(H,MI,0,0);return x}).sort((a,b)=>a-b);
+      }else if(r.FREQ==="MONTHLY"&&by){
+        cands=by.map(b=>nthWeekday(d.getFullYear(),d.getMonth(),b.wd,b.nth||1,H,MI)).filter(Boolean).sort((a,b)=>a-b);
+      }else if(r.FREQ==="MONTHLY"&&r.BYMONTHDAY){
+        cands=r.BYMONTHDAY.split(",").map(x=>{const dd=new Date(d.getFullYear(),d.getMonth(),+x,H,MI);return dd.getMonth()===d.getMonth()?dd:null}).filter(Boolean);
+      }else if(r.FREQ==="MONTHLY"){
+        const dd=new Date(d.getFullYear(),d.getMonth(),e.start.getDate(),H,MI);cands=dd.getMonth()===d.getMonth()?[dd]:[];
+      }else cands=[new Date(d)];
+      let stop=false;
+      for(const sx of cands){
+        if(sx<e.start)continue;
+        if(until&&sx>until){stop=true;break}
+        if(++n>max){stop=true;break}
+        if((e.ex||[]).includes(sx.getTime())||overridden.has(e.uid+"|"+sx.getTime()))continue;
+        const en=new Date(sx.getTime()+dur);
+        if(en>from&&sx<to)out.push({...e,start:sx,end:en,rrule:null});
+      }
+      if(stop)break;
+      if(r.FREQ==="DAILY")d=addDays(d,step);
+      else if(r.FREQ==="WEEKLY")d=addDays(d,7*step);
+      else if(r.FREQ==="MONTHLY"){d=new Date(d.getFullYear(),d.getMonth()+step,1,H,MI)}
+      else if(r.FREQ==="YEARLY"){d=new Date(d.getFullYear()+step,d.getMonth(),d.getDate(),H,MI)}
+      else break;
+    }
+  }
+  return out;
+}
+
+/* ---------- demo data ---------- */
+function demo(){
+  const base=startOfDay(new Date());const mon=addDays(base,-((base.getDay()+6)%7));
+  const names=["John","Pieter","Anita","Kevin","Sandra","Raj"];const out=[];let k=0;
+  [[0,9,0],[0,10,15],[0,14,30],[1,8,30],[1,11,0],[1,11,15],[1,15,0],[2,9,45],[2,13,0],[2,16,15],[3,10,0],[3,10,15],[3,14,0],[4,8,45],[4,12,0],[4,15,30]].forEach(([d,h,m])=>{
+    const s=new Date(addDays(mon,d));s.setHours(h,m,0,0);out.push({start:s,end:new Date(s.getTime()+15*6e4),title:"15 min Reservation - "+names[k++%names.length]});
+  });
+  return out;
+}
+
+
+/* ---------- data ---------- */
+async function load(){
+  const b=$("banner");b.style.display="none";
+  try{
+    const r=await fetch(cfg.url+"?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const t=await r.text();
+    if(!/BEGIN:VCALENDAR/.test(t))throw new Error("not an ICS calendar");
+    events=parseICS(t);ok=true;$("fb").classList.remove("on");
+  }catch(e){
+    if(!ok){showFallback();return}
+    b.textContent="Calendar refresh failed – the status shown may be out of date.";b.style.display="block";
+  }
+  render();
+}
+function showFallback(){
+  $("fbname").textContent=cfg.title;
+  const f=$("fbf");if(!f.src)f.src=PUB;
+  $("fb").classList.add("on");
+}
+$("fbRetry").onclick=()=>{$("fbf").src=PUB+"?t="+Date.now();load()};
+const working=d=>cfg.weekends||(d.getDay()>0&&d.getDay()<6);
+const who=e=>{const t=(e.title||"").trim();const m=t.match(/\s[-–:]\s*([^-–:]+)$/);return (m&&m[1].trim())||e.org||t||"Booked"};
+const label=e=>cfg.names?who(e):"Booked";
+function busyOn(day){
+  const s=startOfDay(day),t=addDays(s,1);
+  return expand(events,s,t).filter(e=>!e.allDay).sort((a,b)=>a.start-b.start);
+}
+function freeSlots(day,evs,from){
+  const o=atMin(day,mins(cfg.start)),c=atMin(day,mins(cfg.end));
+  let cur=from&&from>o?new Date(from):o;const out=[];
+  for(const e of evs){
+    if(e.end<=cur)continue;
+    if(e.start>cur&&cur<c)out.push([cur,new Date(Math.min(e.start,c))]);
+    if(e.end>cur)cur=new Date(e.end);
+  }
+  if(cur<c)out.push([cur,c]);
+  return out.filter(([a,b])=>b-a>=15*6e4);
+}
+
+/* ---------- door display ---------- */
+function render(){
+  const now=new Date(),s0=mins(cfg.start),e0=mins(cfg.end);
+  $("rname").textContent=cfg.title;
+  $("clock").textContent=fmtT(now);
+  $("dlabel").textContent=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const evs=busyOn(now),open=atMin(now,s0),close=atMin(now,e0);
+  const sign=$("sign"),st=$("state"),sub=$("sub"),nx=$("next"),sl=$("slots");
+  sl.textContent="";nx.textContent="";
+  const cur=evs.find(e=>e.start<=now&&e.end>now);
+  const nextEv=evs.find(e=>e.start>now);
+  const free=freeSlots(now,evs,now);
+  if(!working(now)||now<open||now>=close){
+    sign.className="closed";st.textContent="Closed";
+    let d=now<open&&working(now)?now:addDays(now,1);
+    for(let i=0;i<8&&!working(d);i++)d=addDays(d,1);
+    sub.textContent="Opens "+(startOfDay(d).getTime()===startOfDay(now).getTime()?"today":d.toLocaleDateString("en-GB",{weekday:"long"}))+" at "+cfg.start;
+  }else if(cur){
+    sign.className="busy";st.textContent="Occupied";
+    // find when it really becomes free (merge back-to-back bookings)
+    let end=cur.end;for(const e of evs)if(e.start<=end&&e.end>end)end=e.end;
+    sub.textContent=(cfg.names?(/\s[-–:]\s*[^-–:]+$/.test(cur.title||"")?"Booked by "+who(cur):(cur.title||"Booked"))+" · ":"")+"until "+fmtT(end);
+    const f=free[0];
+    if(f)nx.textContent="Next free: "+fmtT(f[0])+" – "+fmtT(f[1]);else nx.textContent="No more availability today";
+  }else{
+    const soon=nextEv&&(nextEv.start-now)<=15*6e4;
+    sign.className=soon?"soon":"";st.textContent="Available";
+    sub.textContent=nextEv?"Until "+fmtT(nextEv.start):"For the rest of the day";
+    if(nextEv)nx.textContent="Next booking: "+fmtT(nextEv.start)+" – "+fmtT(nextEv.end)+(cfg.names?" · "+who(nextEv):"");
+  }
+  if(working(now)&&free.length){
+    const h=document.createElement("div");h.style.cssText="width:100%;font-size:15px;opacity:.85;margin-bottom:2px";h.textContent="Free slots remaining today";sl.append(h);
+    free.slice(0,8).forEach(([a,b])=>{const x=document.createElement("span");x.textContent=fmtT(a)+" – "+fmtT(b);sl.append(x)});
+  }
+  timeline(now,evs);
+}
+function timeline(now,evs){
+  const tl=$("tl");tl.textContent="";
+  const s0=mins(cfg.start),e0=Math.ceil(mins(cfg.end)/60)*60,s1=Math.floor(s0/60)*60,span=e0-s1;
+  const pct=m=>((m-s1)/span*100)+"%";
+  const mk=(c,css,t)=>{const d=document.createElement("div");d.className=c;Object.assign(d.style,css);if(t!=null)d.textContent=t;tl.append(d);return d};
+  mk("fr",{top:pct(s0),height:((mins(cfg.end)-s0)/span*100)+"%"});
+  for(let m=s1;m<=e0;m+=60){const h=mk("hr",{top:pct(m)});const b=document.createElement("b");b.textContent=pad(m/60)+":00";h.append(b)}
+  const day=startOfDay(now).getTime();
+  evs.forEach(e=>{
+    const a=Math.max((e.start-day)/6e4,s1),b=Math.min((e.end-day)/6e4,e0);if(b<=a)return;
+    const n=mk("ev",{top:pct(a),height:((b-a)/span*100)+"%"});
+    const t=document.createElement("span");t.textContent=label(e);n.append(t);
+    const sm=document.createElement("small");sm.textContent=fmtT(e.start)+" – "+fmtT(e.end);n.append(sm);
+  });
+  const nm=now.getHours()*60+now.getMinutes();
+  if(nm>=s1&&nm<=e0){mk("past",{height:pct(nm)});mk("nowl",{top:pct(nm)})}
+}
+
+/* ---------- week view ---------- */
+function renderWeek(){
+  const mon=addDays(startOfDay(weekAnchor),-((weekAnchor.getDay()+6)%7));
+  const days=Array.from({length:cfg.weekends?7:5},(_,i)=>addDays(mon,i));
+  const g=$("wgrid");g.textContent="";g.style.gridTemplateColumns="repeat("+days.length+",minmax(0,1fr))";
+  $("wtitle").textContent=cfg.title+" · "+days[0].toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" – "+days[days.length-1].toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const s0=mins(cfg.start),s1=Math.floor(s0/60)*60,e0=Math.ceil(mins(cfg.end)/60)*60,span=e0-s1;
+  const today=startOfDay(new Date()).getTime();
+  days.forEach(d=>{
+    const c=document.createElement("div");c.className="wc"+(d.getTime()===today?" today":"");
+    const h=document.createElement("h3");h.textContent=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()];
+    const sm=document.createElement("small");sm.textContent=d.getDate()+" "+d.toLocaleString("en-GB",{month:"short"});h.append(sm);c.append(h);
+    const col=document.createElement("div");col.className="wcol";c.append(col);
+    const add=(cls,a,b,t)=>{const n=document.createElement("div");n.className=cls;n.style.top=((a-s1)/span*100)+"%";n.style.height=((b-a)/span*100)+"%";if(t){n.textContent=t}col.append(n);return n};
+    for(let m=s1;m<e0;m+=60){const l=document.createElement("div");l.className="hr";l.style.top=((m-s1)/span*100)+"%";const b=document.createElement("b");b.textContent=pad(m/60)+":00";l.append(b);col.append(l)}
+    add("off",s1,mins(cfg.start));add("off",mins(cfg.end),e0);
+    busyOn(d).forEach(e=>{
+      const a=Math.max((e.start-d)/6e4,s1),b=Math.min((e.end-d)/6e4,e0);if(b<=a)return;
+      const n=add("ev",a,b);const t=document.createElement("span");t.textContent=fmtT(e.start)+" "+label(e);n.append(t);
+    });
+    g.append(c);
+  });
+}
+function openWeek(){weekAnchor=new Date();renderWeek();$("week").classList.add("on");bump()}
+function closeWeek(){$("week").classList.remove("on");clearTimeout(idleT)}
+function bump(){clearTimeout(idleT);if($("week").classList.contains("on"))idleT=setTimeout(closeWeek,90000)}
+$("bWeek").onclick=openWeek;$("wClose").onclick=closeWeek;
+$("wPrev").onclick=()=>{weekAnchor=addDays(weekAnchor,-7);renderWeek();bump()};
+$("wNext").onclick=()=>{weekAnchor=addDays(weekAnchor,7);renderWeek();bump()};
+$("wToday").onclick=()=>{weekAnchor=new Date();renderWeek();bump()};
+document.addEventListener("pointerdown",bump);
+
+let timer;function schedule(){clearInterval(timer);timer=setInterval(load,cfg.refresh*60000)}
+setInterval(()=>{if(!document.hidden){render();if($("week").classList.contains("on"))renderWeek()}},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+schedule();load();
+</script>
+</body>
+</html>
