@@ -59,6 +59,16 @@ jobs:
           KEEP_DAYS: "7"
         run: python3 Test/fetch_calendar.py
 
+      - name: Fetch Providence
+        id: providence
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_PROVIDENCE }}
+          OUT: Test/calendar-providence.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
       - name: Commit only if bookings changed
         if: always()
         run: |
@@ -75,6 +85,6 @@ jobs:
       - name: Fail the run if any room failed     # so GitHub emails you about it
         if: always()
         run: |
-          if [ "${{ steps.board.outcome }}${{ steps.camphrier.outcome }}${{ steps.talipot.outcome }}${{ steps.banian.outcome }}" != "successsuccesssuccesssuccess" ]; then
+          if [ "${{ steps.board.outcome }}${{ steps.camphrier.outcome }}${{ steps.talipot.outcome }}${{ steps.banian.outcome }}${{ steps.providence.outcome }}" != "successsuccesssuccesssuccesssuccess" ]; then
             echo "At least one room failed to update"; exit 1
           fi
