@@ -2,7 +2,7 @@ name: Update room calendar
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"      # every 5 minutes (GitHub may delay runs at busy times)
+    - cron: "*/10 4-14 * * 1-5"   # every 10 min, 08:00-18:00 Mauritius time (UTC+4), Mon-Fri
   workflow_dispatch:            # lets you run it by hand from the Actions tab
 
 permissions:
