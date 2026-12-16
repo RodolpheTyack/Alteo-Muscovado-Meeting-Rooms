@@ -2,8 +2,8 @@ name: Update room calendar
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
-  workflow_dispatch:
+    - cron: "*/5 * * * *"      # every 5 minutes (GitHub may delay runs at busy times)
+  workflow_dispatch:            # lets you run it by hand from the Actions tab
 
 permissions:
   contents: write
@@ -15,26 +15,66 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch the Board Room calendar
+      - name: Fetch Board Room (Vivea)
+        id: board
+        continue-on-error: true            # one broken link must not stop the other rooms
         env:
           ICS_URL: ${{ secrets.ICS_URL }}
           OUT: Test/calendar.ics
-          HIDE_TITLES: "false"
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
           KEEP_DAYS: "7"
         run: python3 Test/fetch_calendar.py
 
-      - name: Commit only if the bookings changed
+      - name: Fetch Le Camphrier
+        id: camphrier
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_LE_CAMPHRIER }}
+          OUT: Test/calendar-le-camphrier.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch Le Talipot
+        id: talipot
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_LE_TALIPOT }}
+          OUT: Test/calendar-le-talipot.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch Le Banian
+        id: banian
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_LE_BANIAN }}
+          OUT: Test/calendar-le-banian.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Commit only if bookings changed
+        if: always()
         run: |
           git config user.name  "room-calendar-bot"
           git config user.email "room-calendar-bot@users.noreply.github.com"
-          git add Test/calendar.ics
+          git add Test/*.ics
           if git diff --cached --quiet; then
             echo "No change"
           else
-            git commit -m "Update room calendar"
+            git commit -m "Update room calendars"
             git push
+          fi
+
+      - name: Fail the run if any room failed     # so GitHub emails you about it
+        if: always()
+        run: |
+          if [ "${{ steps.board.outcome }}${{ steps.camphrier.outcome }}${{ steps.talipot.outcome }}${{ steps.banian.outcome }}" != "successsuccesssuccesssuccess" ]; then
+            echo "At least one room failed to update"; exit 1
           fi
