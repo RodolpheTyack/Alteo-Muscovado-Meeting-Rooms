@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -85,6 +85,66 @@ jobs:
         env:
           ICS_URL: ${{ secrets.ICS_URL_BOARD_ROOM_UF }}
           OUT: Test/calendar-board-room-uf.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch Bassin Bleu
+        id: bassinbleu
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_BASSIN_BLEU }}
+          OUT: Test/calendar-bassin-bleu.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch Magenta
+        id: magenta
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_MAGENTA }}
+          OUT: Test/calendar-magenta.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch Camisard
+        id: camisard
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_CAMISARD }}
+          OUT: Test/calendar-camisard.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch Bon Espoir
+        id: bonespoir
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_BON_ESPOIR }}
+          OUT: Test/calendar-bon-espoir.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch L'Unité (Board Room)
+        id: lunite
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_L_UNITE_BOARD_ROOM }}
+          OUT: Test/calendar-l-unite-board-room.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch La Gaieté
+        id: lagaiete
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_LA_GAIETE }}
+          OUT: Test/calendar-la-gaiete.ics
           HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
           KEEP_DAYS: "7"
         run: python3 Test/fetch_calendar.py
