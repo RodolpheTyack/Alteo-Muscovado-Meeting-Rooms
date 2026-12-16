@@ -23,7 +23,7 @@ jobs:
         id: board
         continue-on-error: true            # one broken link must not stop the other rooms
         env:
-          ICS_URL: ${{ secrets.ICS_URL }}
+          ICS_URL: ${{ secrets.ICS_URL_BOARD_ROOM_VIVEA }}
           OUT: Test/calendar.ics
           HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
           KEEP_DAYS: "7"
