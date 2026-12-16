@@ -89,7 +89,7 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 "use strict";
 const $=id=>document.getElementById(id);
 const PUB="https://outlook.cloud.microsoft/calendar/published/42699e4b9dc44de09370cc8cbdc77b70@alteo.mu/d8766cdb3d1c4718a5db1b021d73c43e205755287725906312/calendar.html";
-const cfg={title:"Board Room (Vivea)",url:"https://outlook.office365.com/owa/calendar/42699e4b9dc44de09370cc8cbdc77b70@alteo.mu/d8766cdb3d1c4718a5db1b021d73c43e205755287725906312/calendar.ics",start:"08:00",end:"18:00",refresh:5,names:true,weekends:false};
+const cfg={title:"Board Room (Vivea)",url:"calendar.ics",start:"08:00",end:"18:00",refresh:5,names:true,weekends:false};
 let ok=false,events=[],weekAnchor=new Date(),idleT;
 document.title=cfg.title+" – availability";
 try{localStorage.removeItem("avail-cfg2")}catch(e){}
@@ -105,6 +105,7 @@ const atMin=(d,m)=>{const x=startOfDay(d);x.setMinutes(m);return x};
 /* ---------- ICS parsing ---------- */
 function zonedToDate(y,mo,d,h,mi,s,tz){
   tz=TZ_MAP[tz]||tz||"Indian/Mauritius";
+  try{new Intl.DateTimeFormat("en-GB",{timeZone:tz})}catch(e){tz="Indian/Mauritius"}
   let guess=Date.UTC(y,mo-1,d,h,mi,s);
   try{
     const f=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -139,6 +140,8 @@ function parseICS(text){
       case"DTSTART":{const r=parseDT(val,params);if(r){cur.start=r.date;cur.allDay=r.allDay}break}
       case"DTEND":{const r=parseDT(val,params);if(r)cur.end=r.date;break}
       case"ORGANIZER":{const m=params.CN;if(m)cur.org=m.replace(/^"|"$/g,"");break}
+      case"UID":cur.uid=val;break;
+      case"RECURRENCE-ID":{const r=parseDT(val,params);if(r)cur.rid=r.date.getTime();break}
       case"SUMMARY":cur.title=val.replace(/\\,/g,",").replace(/\\n/g," ").replace(/\\;/g,";");break;
       case"LOCATION":cur.loc=val.replace(/\\,/g,",");break;
       case"RRULE":cur.rrule=Object.fromEntries(val.split(";").map(p=>p.split("=")));break;
@@ -150,35 +153,54 @@ function parseICS(text){
   return out;
 }
 function expand(evs,from,to){
-  const out=[];
+  const out=[],WD=["SU","MO","TU","WE","TH","FR","SA"];
+  const overridden=new Set(evs.filter(e=>e.rid!=null).map(e=>e.uid+"|"+e.rid));
+  const nthWeekday=(y,m,wd,nth,h,mi)=>{ // nth>0 from start, nth<0 from end
+    if(nth>0){const f=new Date(y,m,1);const day=1+((wd-f.getDay()+7)%7)+(nth-1)*7;const d=new Date(y,m,day,h,mi);return d.getMonth()===m?d:null}
+    const l=new Date(y,m+1,0);const day=l.getDate()-((l.getDay()-wd+7)%7)+(nth+1)*7;const d=new Date(y,m,day,h,mi);return d.getMonth()===m?d:null};
   for(const e of evs){
     if(e.cancelled||e.free)continue;
     if(!e.end)e.end=new Date(e.start.getTime()+(e.allDay?864e5:36e5));
     const dur=e.end-e.start;
     if(!e.rrule){if(e.end>from&&e.start<to)out.push(e);continue}
-    const r=e.rrule,step=(r.INTERVAL||1)|0,until=r.UNTIL?parseDT(r.UNTIL,{}).date:null;
-    let max=r.COUNT?+r.COUNT:Infinity,n=0;
-    const byday=r.BYDAY?r.BYDAY.split(",").map(x=>["SU","MO","TU","WE","TH","FR","SA"].indexOf(x.slice(-2))):null;
-    for(let d=new Date(e.start);d<to&&n<max&&n<5000;){
-      const wkOK=r.FREQ!=="WEEKLY"||!byday||true;
-      let cands=[];
-      if(r.FREQ==="WEEKLY"&&byday){
+    const r=e.rrule,step=Math.max(1,(r.INTERVAL||1)|0),until=r.UNTIL?parseDT(r.UNTIL,{}).date:null;
+    const max=r.COUNT?+r.COUNT:Infinity,H=e.start.getHours(),MI=e.start.getMinutes();
+    const by=r.BYDAY?r.BYDAY.split(",").map(x=>({wd:WD.indexOf(x.slice(-2)),nth:parseInt(x.slice(0,-2))||0})):null;
+    let n=0,guard=0,d=new Date(e.start);
+    // fast-forward whole periods for open-ended daily/weekly rules
+    if(!r.COUNT&&(r.FREQ==="DAILY"||r.FREQ==="WEEKLY")){
+      const per=(r.FREQ==="DAILY"?1:7)*step*864e5,k=Math.floor((from-d)/per)-1;
+      if(k>0)d=addDays(d,k*step*(r.FREQ==="DAILY"?1:7));
+    }
+    while(d<to&&n<max&&guard++<20000){
+      let cands;
+      if(r.FREQ==="WEEKLY"&&by){
         const ws=addDays(startOfDay(d),-d.getDay());
-        cands=byday.map(b=>{const x=addDays(ws,b);x.setHours(e.start.getHours(),e.start.getMinutes(),0,0);return x}).filter(x=>x>=e.start).sort((a,b)=>a-b);
+        cands=by.map(b=>{const x=addDays(ws,b.wd);x.setHours(H,MI,0,0);return x}).sort((a,b)=>a-b);
+      }else if(r.FREQ==="MONTHLY"&&by){
+        cands=by.map(b=>nthWeekday(d.getFullYear(),d.getMonth(),b.wd,b.nth||1,H,MI)).filter(Boolean).sort((a,b)=>a-b);
+      }else if(r.FREQ==="MONTHLY"&&r.BYMONTHDAY){
+        cands=r.BYMONTHDAY.split(",").map(x=>{const dd=new Date(d.getFullYear(),d.getMonth(),+x,H,MI);return dd.getMonth()===d.getMonth()?dd:null}).filter(Boolean);
+      }else if(r.FREQ==="MONTHLY"){
+        const dd=new Date(d.getFullYear(),d.getMonth(),e.start.getDate(),H,MI);cands=dd.getMonth()===d.getMonth()?[dd]:[];
       }else cands=[new Date(d)];
-      for(const s of cands){
-        if(until&&s>until)return pushDone();
-        if(++n>max)break;
-        if(!(e.ex||[]).includes(s.getTime())){const en=new Date(s.getTime()+dur);if(en>from&&s<to)out.push({...e,start:s,end:en,rrule:null})}
+      let stop=false;
+      for(const sx of cands){
+        if(sx<e.start)continue;
+        if(until&&sx>until){stop=true;break}
+        if(++n>max){stop=true;break}
+        if((e.ex||[]).includes(sx.getTime())||overridden.has(e.uid+"|"+sx.getTime()))continue;
+        const en=new Date(sx.getTime()+dur);
+        if(en>from&&sx<to)out.push({...e,start:sx,end:en,rrule:null});
       }
+      if(stop)break;
       if(r.FREQ==="DAILY")d=addDays(d,step);
       else if(r.FREQ==="WEEKLY")d=addDays(d,7*step);
-      else if(r.FREQ==="MONTHLY"){d=new Date(d);d.setMonth(d.getMonth()+step)}
-      else if(r.FREQ==="YEARLY"){d=new Date(d);d.setFullYear(d.getFullYear()+step)}
+      else if(r.FREQ==="MONTHLY"){d=new Date(d.getFullYear(),d.getMonth()+step,1,H,MI)}
+      else if(r.FREQ==="YEARLY"){d=new Date(d.getFullYear()+step,d.getMonth(),d.getDate(),H,MI)}
       else break;
     }
   }
-  function pushDone(){return}
   return out;
 }
 
@@ -197,7 +219,7 @@ function demo(){
 async function load(){
   const b=$("banner");b.style.display="none";
   try{
-    const r=await fetch(cfg.url,{cache:"no-store"});
+    const r=await fetch(cfg.url+"?t="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw new Error("HTTP "+r.status);
     const t=await r.text();
     if(!/BEGIN:VCALENDAR/.test(t))throw new Error("not an ICS calendar");
