@@ -69,6 +69,26 @@ jobs:
           KEEP_DAYS: "7"
         run: python3 Test/fetch_calendar.py
 
+      - name: Fetch 1st Floor Meeting Room (UF)
+        id: firstfloor
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_1ST_FLOOR_MEETING_ROOM_UF }}
+          OUT: Test/calendar-1st-floor-meeting-room-uf.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Fetch Board Room UF
+        id: boardroomuf
+        continue-on-error: true            # one broken link must not stop the other rooms
+        env:
+          ICS_URL: ${{ secrets.ICS_URL_BOARD_ROOM_UF }}
+          OUT: Test/calendar-board-room-uf.ics
+          HIDE_TITLES: "false"             # "true" shows only "Booked" (no meeting titles)
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
       - name: Commit only if bookings changed
         if: always()
         run: |
@@ -83,8 +103,7 @@ jobs:
           fi
 
       - name: Fail the run if any room failed     # so GitHub emails you about it
-        if: always()
+        if: always() && contains(steps.*.outcome, 'failure')
         run: |
-          if [ "${{ steps.board.outcome }}${{ steps.camphrier.outcome }}${{ steps.talipot.outcome }}${{ steps.banian.outcome }}${{ steps.providence.outcome }}" != "successsuccesssuccesssuccesssuccess" ]; then
-            echo "At least one room failed to update"; exit 1
-          fi
+          echo "At least one room failed to update - open the failed step above"
+          exit 1
