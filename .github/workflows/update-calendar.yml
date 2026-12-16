@@ -1,0 +1,40 @@
+name: Update room calendar
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-room-calendar
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the Board Room calendar
+        env:
+          ICS_URL: ${{ secrets.ICS_URL }}
+          OUT: Test/calendar.ics
+          HIDE_TITLES: "false"
+          KEEP_DAYS: "7"
+        run: python3 Test/fetch_calendar.py
+
+      - name: Commit only if the bookings changed
+        run: |
+          git config user.name  "room-calendar-bot"
+          git config user.email "room-calendar-bot@users.noreply.github.com"
+          git add Test/calendar.ics
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "Update room calendar"
+            git push
+          fi
