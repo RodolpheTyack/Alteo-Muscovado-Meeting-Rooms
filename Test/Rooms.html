@@ -42,6 +42,9 @@ main{max-width:760px;margin:0 auto;padding:16px 14px calc(env(safe-area-inset-bo
 .grid a:active{background:var(--brand-deep);transform:scale(.99)}
 .grid a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .grid a span.arrow{color:var(--brand);font-size:24px;line-height:1}
+.group{margin-top:22px;padding-top:16px;border-top:2px solid var(--line)}
+.group:first-child{margin-top:0;padding-top:0;border-top:0}
+.group h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
 .empty{display:none;text-align:center;color:var(--muted);padding:28px 0}
 </style>
 </head>
@@ -52,26 +55,41 @@ main{max-width:760px;margin:0 auto;padding:16px 14px calc(env(safe-area-inset-bo
 </header>
 <main>
   <input class="search" id="q" type="search" placeholder="Search a room" autocomplete="off" aria-label="Search a room">
-  <ul class="grid" id="list">
-    <li><a href="1st-Floor-Meeting-Room-UF.html"><span>1st Floor Meeting Room (UF)</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Bassin-Bleu.html"><span>Bassin Bleu</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Board-Room-UF.html"><span>Board Room UF</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="board-room-Vivea.html"><span>Board Room (Vivea)</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Bon-Espoir.html"><span>Bon Espoir</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Camisard.html"><span>Camisard</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="La-Gaiete.html"><span>La Gaiet&eacute;</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Le-Banian.html"><span>Le Banian</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Le-Camphrier.html"><span>Le Camphrier</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Le-Talipot.html"><span>Le Talipot</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="L-Unite-Board-Room.html"><span>L'Unit&eacute; (Board Room)</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Magenta.html"><span>Magenta</span><span class="arrow">&rsaquo;</span></a></li>
-    <li><a href="Providence.html"><span>Providence</span><span class="arrow">&rsaquo;</span></a></li>
-  </ul>
+  <div id="list">
+    <section class="group">
+      <h2>UF</h2>
+      <ul class="grid">
+      <li><a href="1st-Floor-Meeting-Room-UF.html"><span>1st Floor Meeting Room (UF)</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Board-Room-UF.html"><span>Board Room UF</span><span class="arrow">&rsaquo;</span></a></li>
+      </ul>
+    </section>
+    <section class="group">
+      <h2>Vivea</h2>
+      <ul class="grid">
+      <li><a href="board-room-Vivea.html"><span>Board Room (Vivea)</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Le-Banian.html"><span>Le Banian</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Le-Camphrier.html"><span>Le Camphrier</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Le-Talipot.html"><span>Le Talipot</span><span class="arrow">&rsaquo;</span></a></li>
+      </ul>
+    </section>
+    <section class="group">
+      <h2>Muscovado</h2>
+      <ul class="grid">
+      <li><a href="Camisard.html"><span>Camisard</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Magenta.html"><span>Magenta</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Bassin-Bleu.html"><span>Bassin Bleu</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="L-Unite-Board-Room.html"><span>L'Unit&eacute; (Board Room)</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Bon-Espoir.html"><span>Bon Espoir</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="La-Gaiete.html"><span>La Gaiet&eacute;</span><span class="arrow">&rsaquo;</span></a></li>
+      <li><a href="Providence.html"><span>Providence</span><span class="arrow">&rsaquo;</span></a></li>
+      </ul>
+    </section>
+  </div>
   <p class="empty" id="none">No room found</p>
 </main>
 <script>
 (function(){
-  var q=document.getElementById('q'),items=document.querySelectorAll('#list li'),none=document.getElementById('none');
+  var q=document.getElementById('q'),items=document.querySelectorAll('#list li'),groups=document.querySelectorAll('.group'),none=document.getElementById('none');
   function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
   q.addEventListener('input',function(){
     var t=norm(q.value),shown=0;
@@ -80,6 +98,7 @@ main{max-width:760px;margin:0 auto;padding:16px 14px calc(env(safe-area-inset-bo
       li.style.display=ok?'':'none';
       if(ok)shown++;
     });
+    groups.forEach(function(g){var any=false;g.querySelectorAll('li').forEach(function(li){if(li.style.display!=='none')any=true;});g.style.display=any?'':'none';});
     none.style.display=shown?'none':'block';
   });
 })();
