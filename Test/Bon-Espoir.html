@@ -61,8 +61,9 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #foot{margin-top:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 #foot #slots{margin-top:0;flex:1;min-width:0}
-a#bBook{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:0 28px;border-radius:var(--radius);background:var(--brand-dark);color:#fff;font-weight:700;font-size:clamp(16px,2vw,24px);text-decoration:none;white-space:nowrap;box-shadow:var(--shadow)}
+a#bBook{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin-bottom:-16px;padding:0 28px;border-radius:var(--radius);background:var(--brand-dark);color:#fff;font-weight:700;font-size:clamp(16px,2vw,24px);text-decoration:none;white-space:nowrap;box-shadow:var(--shadow)}
 a#bBook:active{background:var(--brand-deep)}a#bBook:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (orientation:portrait){a#bBook{margin-bottom:0}}
 #sign.soon a#bBook{background:var(--brand);color:var(--on-brand)}
 
 #bk{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
