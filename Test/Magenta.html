@@ -89,7 +89,7 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 "use strict";
 const $=id=>document.getElementById(id);
 const PUB="https://outlook.cloud.microsoft/calendar/published/ceceecb89b69470c93ba1f1210d2db97@alteo.mu/6e57f42d61b548c8a24933d4c94805b97477746948025475356/calendar.html";
-const cfg={title:"Magenta",url:"calendar-magenta.ics",start:"08:00",end:"18:00",refresh:5,names:true,weekends:false};
+const cfg={title:"Magenta",url:"calendar-magenta.ics",start:"07:00",end:"18:00",refresh:5,names:true,weekends:true};
 let ok=false,events=[],weekAnchor=new Date(),idleT;
 document.title=cfg.title+" – availability";
 try{localStorage.removeItem("avail-cfg2")}catch(e){}

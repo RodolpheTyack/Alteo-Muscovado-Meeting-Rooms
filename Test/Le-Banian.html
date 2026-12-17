@@ -89,7 +89,7 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 "use strict";
 const $=id=>document.getElementById(id);
 const PUB="https://outlook.cloud.microsoft/calendar/published/42699e4b9dc44de09370cc8cbdc77b70@alteo.mu/c7a959374c0d41209cbd045222da132b17206598488428180245/calendar.html";
-const cfg={title:"Le Banian",url:"calendar-le-banian.ics",start:"08:00",end:"18:00",refresh:5,names:true,weekends:false};
+const cfg={title:"Le Banian",url:"calendar-le-banian.ics",start:"07:00",end:"18:00",refresh:5,names:true,weekends:true};
 let ok=false,events=[],weekAnchor=new Date(),idleT;
 document.title=cfg.title+" – availability";
 try{localStorage.removeItem("avail-cfg2")}catch(e){}

@@ -59,6 +59,22 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 #fbbar h1{margin:0;font-size:clamp(24px,3.5vw,40px);flex:1}#fbbar span{font-size:14px;color:var(--line)}
 #fbf{flex:1;border:0;width:100%;background:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#foot{margin-top:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+#foot #slots{margin-top:0;flex:1;min-width:0}
+a#bBook{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:0 28px;border-radius:var(--radius);background:var(--brand-dark);color:#fff;font-weight:700;font-size:clamp(16px,2vw,24px);text-decoration:none;white-space:nowrap;box-shadow:var(--shadow)}
+a#bBook:active{background:var(--brand-deep)}a#bBook:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#sign.soon a#bBook{background:var(--brand);color:var(--on-brand)}
+
+#bk{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#bk.on{display:flex}
+#bkp{position:relative;width:min(520px,94vw);height:min(600px,92vh);background:#fff;border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}
+#bkh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--brand-dark);color:#fff;font-weight:700}
+#bkx{min-height:56px;min-width:110px;border:0;border-radius:var(--radius);background:#fff;color:var(--brand-dark);font-weight:700;font-size:20px;cursor:pointer}
+#bkf{flex:1;width:100%;border:0;background:#fff}
+#bkq{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(255,255,255,.96);text-align:center;padding:24px}
+#bkq.on{display:flex}
+#bkq b{font-size:28px;color:var(--brand-dark)}
+#bkq button{min-height:64px;padding:0 32px;border:0;border-radius:var(--radius);background:var(--brand-dark);color:#fff;font-weight:700;font-size:22px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -68,7 +84,7 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
     <div id="state"></div>
     <div id="sub"></div>
     <div id="next"></div>
-    <div id="slots"></div>
+    <div id="foot"><div id="slots"></div><a id="bBook" href="https://bookings.cloud.microsoft/book/Providence@alteoagri.onmicrosoft.com/?ismsaljsauthenabled">Make a Booking</a></div>
   </section>
   <section id="side">
     <h2><span>Today</span><span id="dlabel" style="font-weight:400;color:var(--mute);font-size:.75em"></span></h2>
@@ -85,11 +101,12 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 </div>
 
 
+<div id="bk" role="dialog" aria-modal="true" aria-label="Make a booking"><div id="bkp"><div id="bkh"><span>Make a Booking</span><button id="bkx" type="button">Close</button></div><iframe id="bkf" title="Booking form"></iframe><div id="bkq"><b>Still there?</b><div id="bkc"></div><button id="bky" type="button">Yes, continue</button></div></div></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const PUB="https://outlook.cloud.microsoft/calendar/published/26956139ee074de58d31c65da2637523@alteo.mu/5b890efe0ceb41b588437d6881b4d3515539110216947307935/calendar.html";
-const cfg={title:"Providence",url:"calendar-providence.ics",start:"08:00",end:"18:00",refresh:5,names:true,weekends:false};
+const cfg={title:"Providence",url:"calendar-providence.ics",start:"07:00",end:"18:00",refresh:5,names:true,weekends:true};
 let ok=false,events=[],weekAnchor=new Date(),idleT;
 document.title=cfg.title+" – availability";
 try{localStorage.removeItem("avail-cfg2")}catch(e){}
@@ -345,6 +362,22 @@ let timer;function schedule(){clearInterval(timer);timer=setInterval(load,cfg.re
 setInterval(()=>{if(!document.hidden){render();if($("week").classList.contains("on"))renderWeek()}},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 schedule();load();
+
+(function(){
+const A=$("bBook"),M=$("bk"),F=$("bkf"),Q=$("bkq");
+if(!A)return;
+const IDLE=45000,WAIT=15000;let t1,t2,t3,left;
+function clr(){clearTimeout(t1);clearInterval(t2)}
+function ask(){left=WAIT/1000;$("bkc").textContent="Returning to the room display in "+left+"s";Q.classList.add("on");
+ t2=setInterval(()=>{left--;$("bkc").textContent="Returning to the room display in "+left+"s";if(left<=0)close()},1000)}
+function arm(){clr();Q.classList.remove("on");t1=setTimeout(ask,IDLE)}
+function open(){F.src=A.href;M.classList.add("on");arm()}
+function close(){clr();Q.classList.remove("on");M.classList.remove("on");F.src="about:blank"}
+A.addEventListener("click",e=>{e.preventDefault();open()});
+$("bkx").addEventListener("click",close);
+$("bky").addEventListener("click",arm);
+M.addEventListener("click",e=>{if(e.target===M)close()});
+})();
 </script>
 </body>
 </html>

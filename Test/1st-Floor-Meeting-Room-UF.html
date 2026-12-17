@@ -89,7 +89,7 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 "use strict";
 const $=id=>document.getElementById(id);
 const PUB="https://outlook.cloud.microsoft/calendar/published/bb2a071bbd8a405f8d3e9f28a3ffd1e2@alteo.mu/d7f8176bfdc443d1bf2a5ba24315ab4c2146173845130872472/calendar.html";
-const cfg={title:"1st Floor Meeting Room (UF)",url:"calendar-1st-floor-meeting-room-uf.ics",start:"08:00",end:"18:00",refresh:5,names:true,weekends:false};
+const cfg={title:"1st Floor Meeting Room (UF)",url:"calendar-1st-floor-meeting-room-uf.ics",start:"07:00",end:"18:00",refresh:5,names:true,weekends:true};
 let ok=false,events=[],weekAnchor=new Date(),idleT;
 document.title=cfg.title+" – availability";
 try{localStorage.removeItem("avail-cfg2")}catch(e){}
