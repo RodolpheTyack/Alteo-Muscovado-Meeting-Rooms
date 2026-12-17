@@ -273,7 +273,7 @@ function render(){
     for(let i=0;i<8&&!working(d);i++)d=addDays(d,1);
     sub.textContent="Opens "+(startOfDay(d).getTime()===startOfDay(now).getTime()?"today":d.toLocaleDateString("en-GB",{weekday:"long"}))+" at "+cfg.start;
   }else if(cur){
-    sign.className="busy";st.textContent="Occupied";
+    sign.className="busy";st.textContent="In Use";
     // find when it really becomes free (merge back-to-back bookings)
     let end=cur.end;for(const e of evs)if(e.start<=end&&e.end>end)end=e.end;
     sub.textContent=(cfg.names?(/\s[-–:]\s*[^-–:]+$/.test(cur.title||"")?"Booked by "+who(cur):(cur.title||"Booked"))+" · ":"")+"until "+fmtT(end);
