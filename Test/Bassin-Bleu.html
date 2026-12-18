@@ -59,6 +59,37 @@ button.primary{background:var(--brand);color:var(--on-brand)}button.primary:acti
 #fbbar h1{margin:0;font-size:clamp(24px,3.5vw,40px);flex:1}#fbbar span{font-size:14px;color:var(--line)}
 #fbf{flex:1;border:0;width:100%;background:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/*xmas*/
+body.xmas #sign{position:relative}
+body.xmas #sign::before{content:"";position:absolute;left:24px;right:24px;top:0;height:40px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%2240%22%20viewBox%3D%220%200%20120%2040%22%3E%3Cpath%20d%3D%22M0%206Q60%2030%20120%206%22%20fill%3D%22none%22%20stroke%3D%22%232b2c2e%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222%22%2F%3E%3Cg%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2220%22%20r%3D%226%22%20fill%3D%22%23c8102e%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2223%22%20r%3D%226%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2220%22%20r%3D%226%22%20fill%3D%22%232e7d4f%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%232b2c2e%22%20fill-opacity%3D%22.55%22%3E%3Crect%20x%3D%2228%22%20y%3D%2213%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2258%22%20y%3D%2216%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%2288%22%20y%3D%2213%22%20width%3D%224%22%20height%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") repeat-x 0 0;pointer-events:none;opacity:.95}
+body.xmas #room{margin-top:18px}
+#snow{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;display:none}
+body.xmas #snow{display:block}
+#snow i{position:absolute;top:-12px;background:#fff;border-radius:50%;opacity:.8;will-change:transform;animation:snowfall linear infinite}
+@keyframes snowfall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(24px,52vh,0)}100%{transform:translate3d(-8px,108vh,0)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none!important}}
+/*xmas2*/
+body.xmas #state{position:relative}
+body.xmas #state::before{content:"";position:absolute;left:.02em;top:-.3em;width:.62em;height:.56em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20110%20100%22%3E%3Cpath%20d%3D%22M10%2076C14%2034%2042%206%2080%2016C74%2028%2092%2048%20100%2076Z%22%20fill%3D%22%23c8102e%22%2F%3E%3Cpath%20d%3D%22M30%2040C44%2028%2058%2024%2070%2024%22%20fill%3D%22none%22%20stroke%3D%22%23a30d25%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.6%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2214%22%20r%3D%2211%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2268%22%20width%3D%22106%22%20height%3D%2224%22%20rx%3D%2212%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2268%22%20width%3D%22106%22%20height%3D%2224%22%20rx%3D%2212%22%20fill%3D%22none%22%20stroke%3D%22%23d9d9d9%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") no-repeat center/contain;transform:rotate(-14deg);transform-origin:20% 90%;pointer-events:none}
+body.xmas #rname::after{content:"";display:inline-block;width:.62em;height:.8em;margin-left:.22em;vertical-align:-.06em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2080%22%3E%3Crect%20x%3D%2226%22%20y%3D%2264%22%20width%3D%228%22%20height%3D%2214%22%20fill%3D%22%236b4a2b%22%2F%3E%3Cpath%20d%3D%22M30%2014L50%2038H10Z%22%20fill%3D%22%232e7d4f%22%2F%3E%3Cpath%20d%3D%22M30%2028L54%2056H6Z%22%20fill%3D%22%232e7d4f%22%2F%3E%3Cpath%20d%3D%22M30%2042L58%2068H2Z%22%20fill%3D%22%23256b42%22%2F%3E%3Cpath%20d%3D%22M30%202L33%2010L42%2011L35%2017L37%2026L30%2021L23%2026L25%2017L18%2011L27%2010Z%22%20fill%3D%22%23f4b53f%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2248%22%20r%3D%223.2%22%20fill%3D%22%23c8102e%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2258%22%20r%3D%223.2%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2236%22%20r%3D%223%22%20fill%3D%22%23c8102e%22%2F%3E%3C%2Fsvg%3E") no-repeat center/contain}
+body.xmas #side h2 span:first-child::after{content:"";display:inline-block;width:1.5em;height:1.05em;margin-left:.4em;vertical-align:-.12em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2070%2050%22%3E%3Cpath%20d%3D%22M34%2026C26%208%208%206%202%2014C8%2024%2022%2032%2034%2026Z%22%20fill%3D%22%232e7d4f%22%2F%3E%3Cpath%20d%3D%22M36%2026C44%208%2062%206%2068%2014C62%2024%2048%2032%2036%2026Z%22%20fill%3D%22%23256b42%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2231%22%20r%3D%226%22%20fill%3D%22%23c8102e%22%2F%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2232%22%20r%3D%226%22%20fill%3D%22%23c8102e%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2240%22%20r%3D%226%22%20fill%3D%22%23c8102e%22%2F%3E%3C%2Fsvg%3E") no-repeat center/contain}
+body.xmas #side{position:relative}
+body.xmas #side::before{content:"";position:absolute;left:22px;right:22px;top:0;height:18px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2218%22%20viewBox%3D%220%200%2080%2018%22%3E%3Cpath%20d%3D%22M0%200H80V5Q70%2017%2060%207Q50%2017%2040%207Q30%2017%2020%207Q10%2017%200%205Z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.9%22%2F%3E%3C%2Fsvg%3E") repeat-x 0 0;pointer-events:none}
+/*xmas3*/
+body.xmas #state::before{left:-.1em;top:-.52em;width:.95em;height:.86em;transform-origin:25% 92%}
+body.xmas #rname::after{width:.8em;height:1em;margin-left:.2em;vertical-align:-.1em}
+body.xmas #clock::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.25em;vertical-align:-.08em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%226%22%20y%3D%2226%22%20width%3D%2252%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%23c8102e%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2218%22%20width%3D%2260%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23a30d25%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2218%22%20width%3D%228%22%20height%3D%2242%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M32%2018C20%202%208%208%2014%2016C18%2020%2028%2018%2032%2018Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M32%2018C44%202%2056%208%2050%2016C46%2020%2036%2018%2032%2018Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat center/contain}
+body.xmas #next::after{content:"Merry Christmas & Happy New Year";display:block;margin-top:8px;font-weight:800;font-size:clamp(16px,2.4vw,30px);letter-spacing:.01em}
+body.xmas #sign::after{content:"";position:absolute;left:32px;right:32px;top:120px;bottom:48%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%200C13%208%2016%2011%2024%2012C16%2013%2013%2016%2012%2024C11%2016%208%2013%200%2012C8%2011%2011%208%2012%200Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat 8% 20%/22px 22px,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%200C13%208%2016%2011%2024%2012C16%2013%2013%2016%2012%2024C11%2016%208%2013%200%2012C8%2011%2011%208%2012%200Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat 30% 70%/14px 14px,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%200C13%208%2016%2011%2024%2012C16%2013%2013%2016%2012%2024C11%2016%208%2013%200%2012C8%2011%2011%208%2012%200Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat 58% 25%/18px 18px,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%200C13%208%2016%2011%2024%2012C16%2013%2013%2016%2012%2024C11%2016%208%2013%200%2012C8%2011%2011%208%2012%200Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat 86% 60%/24px 24px,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%200C13%208%2016%2011%2024%2012C16%2013%2013%2016%2012%2024C11%2016%208%2013%200%2012C8%2011%2011%208%2012%200Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat 72% 90%/12px 12px,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%200C13%208%2016%2011%2024%2012C16%2013%2013%2016%2012%2024C11%2016%208%2013%200%2012C8%2011%2011%208%2012%200Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat 18% 95%/16px 16px;pointer-events:none;animation:twinkle 3.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.85}}
+body.xmas #sign::before{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.xmas #sign::after,body.xmas #sign::before{animation:none}}
+/*xmas4*/
+@media (max-height:700px){body.xmas #state::before{width:.62em;height:.56em;top:-.34em;left:0}}
+body.xmas #clock::before{content:none}
+body.xmas #clock{white-space:nowrap}
+body.xmas #next::after{padding-right:2.2em;font-size:clamp(15px,2vw,26px);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%226%22%20y%3D%2226%22%20width%3D%2252%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%23c8102e%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2218%22%20width%3D%2260%22%20height%3D%2214%22%20rx%3D%224%22%20fill%3D%22%23a30d25%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2218%22%20width%3D%228%22%20height%3D%2242%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M32%2018C20%202%208%208%2014%2016C18%2020%2028%2018%2032%2018Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M32%2018C44%202%2056%208%2050%2016C46%2020%2036%2018%2032%2018Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") no-repeat right center/1.6em}
 </style>
 </head>
 <body>
@@ -345,6 +376,20 @@ let timer;function schedule(){clearInterval(timer);timer=setInterval(load,cfg.re
 setInterval(()=>{if(!document.hidden){render();if($("week").classList.contains("on"))renderWeek()}},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 schedule();load();
+
+/*xmas*/
+(function(){
+function on(){const m=location.search.match(/xmas=(\d)/);if(m)return m[1]==="1";const d=new Date();return d.getMonth()===11&&d.getDate()>=21&&d.getDate()<=31}
+function apply(){
+ const x=on();document.body.classList.toggle("xmas",x);
+ let s=document.getElementById("snow");
+ if(x&&!s){s=document.createElement("div");s.id="snow";
+  for(let i=0;i<18;i++){const f=document.createElement("i"),z=4+Math.random()*5;
+   f.style.cssText="left:"+(Math.random()*100).toFixed(1)+"%;width:"+z.toFixed(1)+"px;height:"+z.toFixed(1)+"px;animation-duration:"+(11+Math.random()*9).toFixed(1)+"s;animation-delay:-"+(Math.random()*18).toFixed(1)+"s";s.appendChild(f)}
+  document.body.appendChild(s)}
+ if(!x&&s)s.remove()}
+apply();setInterval(apply,600000);
+})();
 </script>
 </body>
 </html>
