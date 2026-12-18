@@ -379,7 +379,7 @@ schedule();load();
 
 /*xmas*/
 (function(){
-function on(){const m=location.search.match(/xmas=(\d)/);if(m)return m[1]==="1";const d=new Date();return d.getMonth()===11&&d.getDate()>=21&&d.getDate()<=31}
+function on(){const m=location.search.match(/xmas=(\d)/);if(m)return m[1]==="1";const d=new Date();return d>=new Date(2026,11,18)&&d<new Date(2027,0,1)}
 function apply(){
  const x=on();document.body.classList.toggle("xmas",x);
  let s=document.getElementById("snow");
@@ -388,7 +388,7 @@ function apply(){
    f.style.cssText="left:"+(Math.random()*100).toFixed(1)+"%;width:"+z.toFixed(1)+"px;height:"+z.toFixed(1)+"px;animation-duration:"+(11+Math.random()*9).toFixed(1)+"s;animation-delay:-"+(Math.random()*18).toFixed(1)+"s";s.appendChild(f)}
   document.body.appendChild(s)}
  if(!x&&s)s.remove()}
-apply();setInterval(apply,600000);
+apply();setInterval(apply,60000);
 })();
 </script>
 </body>
